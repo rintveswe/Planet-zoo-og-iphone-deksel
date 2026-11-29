@@ -58,6 +58,10 @@ select{font:700 16px Nunito,sans-serif;background:var(--road);color:var(--ink);b
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .facts div{background:#0004;border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--mute);font-weight:700}
 .facts b{display:block;color:var(--ink);font-size:17px;white-space:nowrap}
+.facts .wide{grid-column:span 3}.facts .wide b{font-size:22px;color:var(--rc)}
+@media(min-width:420px){.facts{grid-template-columns:repeat(6,minmax(0,1fr))}.facts div{grid-column:span 2}.facts .wide{grid-column:span 3}.facts .wide3{grid-column:span 6}}
+.facts .wide3{grid-column:1/-1}
+.rec{border-left:4px solid var(--rc)}
 .fun{background:#0004;border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 12px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:900 16px Nunito,sans-serif;cursor:pointer;min-height:46px;background:#3a3f4b;color:var(--ink);flex:1 1 auto}
@@ -82,7 +86,7 @@ select{font:700 16px Nunito,sans-serif;background:var(--road);color:var(--ink);b
   <div>
     <h1>Hugos <span>Bil</span>samling</h1>
     <div class="lvl"><span class="badge" id="lv">Nivå 1</span><div class="bar"><i id="bar" style="width:0%"></i></div></div>
-    <div class="stats"><span><b id="sU">0</b> modeller</span><span><b id="sS">0</b> spottet</span><span><b id="sP">0</b> poeng</span><span><b id="sL">0</b> legendariske</span></div>
+    <div class="stats"><span><b id="sU">0</b> modeller</span><span><b id="sS">0</b> spottet</span><span><b id="sP">0</b> poeng</span><span><b id="sL">0</b> legendariske</span><span>Garasjeverdi <b id="sV">0 kr</b></span></div>
   </div>
   <button class="scan" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Skann bil</button>
   <input type="file" id="file" accept="image/*" capture="environment" hidden>
@@ -101,10 +105,15 @@ select{font:700 16px Nunito,sans-serif;background:var(--road);color:var(--ink);b
 {
 const R=[null,{n:'Vanlig',p:10},{n:'Uvanlig',p:25},{n:'Sjelden',p:50},{n:'Episk',p:100},{n:'Legendarisk',p:250}];
 const EX=[
- {id:'ex1',make:'Tesla',model:'Model Y',years:'2020–',rarity:1,hp:'514',speed:'217',country:'USA',body:'SUV',fun:'Norges mest solgte bil i flere år på rad!',count:4,ex:1,c:['#d9dde4','#2b2f39']},
- {id:'ex2',make:'Volvo',model:'240',years:'1974–1993',rarity:3,hp:'116',speed:'175',country:'Sverige',body:'Stasjonsvogn',fun:'Kalles «mursteinen» fordi den er så firkantet.',count:1,ex:1,c:['#2e6bd6','#17191f']},
- {id:'ex3',make:'Porsche',model:'911 GT3 RS',years:'2022–',rarity:5,hp:'525',speed:'296',country:'Tyskland',body:'Sportsbil',fun:'Den store vingen bak presser bilen ned mot veien i høy fart.',count:1,ex:1,c:['#ff8a1f','#2b2f39']}
+ {id:'ex1',make:'Tesla',model:'Model Y',years:'2020–',rarity:1,hp:'514',speed:'217',accel:'3,7',fuel:'Elektrisk',weight:'2000',value:450000,made:6000000,record:'Verdens mest solgte bil i 2023.',country:'USA',body:'SUV',fun:'Norges mest solgte bil i flere år på rad!',count:4,ex:1,c:['#d9dde4','#2b2f39']},
+ {id:'ex2',make:'Volvo',model:'240',years:'1974–1993',rarity:3,hp:'116',speed:'175',accel:'11,5',fuel:'Bensin',weight:'1300',value:60000,made:2800000,record:'Ble laget i hele 19 år.',country:'Sverige',body:'Stasjonsvogn',fun:'Kalles «mursteinen» fordi den er så firkantet.',count:1,ex:1,c:['#2e6bd6','#17191f']},
+ {id:'ex3',make:'Porsche',model:'911 GT3 RS',years:'2022–',rarity:5,hp:'525',speed:'296',accel:'3,2',fuel:'Bensin',weight:'1450',value:4500000,made:5000,record:'Kjørte Nürburgring på under 6 minutter og 50 sekunder.',country:'Tyskland',body:'Sportsbil',fun:'Den store vingen bak presser bilen ned mot veien i høy fart.',count:1,ex:1,c:['#ff8a1f','#2b2f39']}
 ];
+const nb=n=>Math.round(n).toLocaleString('nb-NO');
+const mill=n=>(n/1e6).toFixed(n<1e7?1:0).replace('.',',').replace(',0','')+' mill.';
+const kr=n=>!(n>0)?'?':n>=1e6?mill(n)+' kr':nb(n<1e5?Math.round(n/1000)*1000:Math.round(n/10000)*10000)+' kr';
+const cnt=n=>!(n>0)?'?':n>=1e6?mill(n):n>=1e4?nb(Math.round(n/1000)*1000):nb(n);
+const num=x=>{const n=+String(x??'').replace(/[^0-9.]/g,'');return n>0?n:0};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'bil';
@@ -144,6 +153,7 @@ function render(list){
   $('#lv').textContent='Nivå '+L.l;$('#bar').style.width=L.pct+'%';
   $('#sU').textContent=real.length;$('#sS').textContent=real.reduce((a,c)=>a+c.count,0);
   $('#sP').textContent=p;$('#sL').textContent=real.filter(c=>c.rarity==5).length;
+  const gv=real.reduce((a,c)=>a+(c.value||0),0);$('#sV').textContent=gv?kr(gv):'0 kr';
   const shown=real.length?real:EX;
   const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value;
   let v=shown.filter(c=>(!filt||c.rarity==filt)&&(!q||(c.make+' '+c.model).toLowerCase().includes(q)));
@@ -171,10 +181,18 @@ function show(c,title){
     <div class="hd">${esc(title||R[c.rarity].n)}</div>
     <h2>${esc(c.make)} ${esc(c.model)}</h2>
     <p class="note">${esc(R[c.rarity].n)} · ${R[c.rarity].p} poeng${c.years?' · '+esc(c.years):''}${c.count>1?' · sett '+c.count+' ganger':''}${seen?' · først sett '+esc(seen):''}</p>
-    <div class="facts"><div><b>${esc(c.hp||'?')}</b>hestekrefter</div><div><b>${esc(c.speed||'?')}</b>km/t topp</div><div><b>${esc(c.country||'?')}</b>${esc(c.body||'land')}</div></div>
+    ${c.country||c.body?`<p class="note">${esc([c.body,c.country&&'fra '+c.country,c.weight&&c.weight!='?'&&'ca. '+c.weight+' kg'].filter(Boolean).join(' · '))}</p>`:''}
+    <div class="facts">
+      <div class="wide"><b>${c.value?'ca. '+esc(kr(c.value)):'?'}</b>verdi i dag</div>
+      <div class="wide"><b>${c.made?'ca. '+esc(cnt(c.made)):'?'}</b>laget i verden</div>
+      <div><b>${esc(c.hp||'?')}</b>hestekrefter</div><div><b>${esc(c.speed||'?')}</b>km/t topp</div><div><b>${c.accel&&c.accel!='?'?esc(c.accel)+' s':'?'}</b>0–100 km/t</div>
+      ${c.fuel?`<div class="wide3"><b>${esc(c.fuel)}</b>drivstoff</div>`:''}
+    </div>
     ${c.fun?`<p class="fun">${esc(c.fun)}</p>`:''}
+    ${c.record?`<p class="fun rec"><b>Rekord:</b> ${esc(c.record)}</p>`:''}
+    <p class="note">Verdi og antall er omtrentlige anslag fra Claude.</p>
     <div id="edit"></div>
-    <div class="row" id="acts">${c.ex?'':'<button class="btn" type="button" data-a="fix">Feil bil?</button><button class="btn d" type="button" data-a="del">Slett</button>'}<button class="btn p" type="button" data-a="close">${title?'Kult!':'Lukk'}</button></div></div>`;
+    <div class="row" id="acts">${c.ex?'':(c.value===undefined?'<button class="btn" type="button" data-a="more">Hent flere fakta</button>':'')+'<button class="btn" type="button" data-a="fix">Feil bil?</button><button class="btn d" type="button" data-a="del">Slett</button>'}<button class="btn p" type="button" data-a="close">${title?'Kult!':'Lukk'}</button></div></div>`;
   ov.onclick=async e=>{
     if(e.target===ov)return close();
     const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
@@ -182,7 +200,8 @@ function show(c,title){
     if(a=='del'){if(e.target.dataset.sure){await store.remove(c.id);close();toast('Slettet')}else{e.target.dataset.sure=1;e.target.textContent='Trykk igjen for å slette'}}
     if(a=='fix'){$('#edit').innerHTML=`<div class="ed"><label for="eMk">Merke</label><input id="eMk" value="${esc(c.make)}"><label for="eMd">Modell</label><input id="eMd" value="${esc(c.model)}"><button class="btn p" type="button" data-a="save">Lagre</button></div>`}
     if(a=='save'){const make=$('#eMk').value.trim()||c.make,model=$('#eMd').value.trim()||c.model,id=slug(make+'-'+model);
-      if(id!==c.id)await store.remove(c.id);await store.save({...c,id,make,model});close();toast('Lagret')}
+      if(id!==c.id)await store.remove(c.id);const n=await facts({...c,id,make,model});await store.save(n);show(n);toast('Lagret')}
+    if(a=='more'){e.target.disabled=true;e.target.textContent='Henter …';const n=await facts(c);if(n!==c){await store.save(n);show(n)}else{e.target.disabled=false;e.target.textContent='Hent flere fakta'}}
   };
 }
 function close(){$('#ov').hidden=true;$('#ov').innerHTML=''}
@@ -196,19 +215,28 @@ async function shrink(file,max,q){
   cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
   return{blob:await new Promise(r=>cv.toBlob(r,'image/jpeg',q)),url:cv.toDataURL('image/jpeg',q)};
 }
+const FIELDS=`"years":"2017–","body":"SUV","country":"Sverige","hp":"250","speed":"220","accel":"6,9","fuel":"Hybrid","weight":"1900","value":350000,"made":1500000,"rarity":1,"fun":"En morsom, sann fakta om bilen på enkel norsk, maks 20 ord.","record":"En imponerende rekord eller superlativ om modellen på enkel norsk, maks 15 ord, eller tom streng."`;
+const RULES=`Vurder hvor sjelden det er å se akkurat denne bilen på veien i Norge i dag (ta hensyn til hvor mange som er laget): 1 = svært vanlig (f.eks. Tesla Model Y, VW ID.4, Toyota RAV4), 2 = uvanlig, 3 = sjelden (eldre klassikere, smale merker), 4 = episk (sportsbiler, luksusbiler), 5 = legendarisk (superbiler, veteranbiler, under ca. 10 000 laget).
+hp, speed, accel (sekunder 0–100 km/t, komma som desimaltegn), weight (kg) er typiske tall for modellen som tekst, ellers "?". fuel er "Elektrisk", "Bensin", "Diesel", "Hybrid" eller "Ladbar hybrid". value er omtrentlig hva et typisk eksemplar er verdt i Norge i dag i norske kroner, som heltall (brukt pris for en vanlig årgang; samlerverdi for klassikere og superbiler). made er omtrent hvor mange av modellen (denne generasjonen) som er laget i hele verden, som heltall. Bruk 0 hvis du virkelig ikke vet.`;
 const PROMPT=`Du hjelper et barn i Norge med å samle biler. Bildet er tatt av barnet med mobilen. Finn bilen som er tydeligst i bildet og identifiser merke og modell så nøyaktig du kan (generasjon/årsmodell hvis mulig).
-Vurder hvor sjelden det er å se akkurat denne bilen på veien i Norge i dag: 1 = svært vanlig (f.eks. Tesla Model Y, VW ID.4, Toyota RAV4), 2 = uvanlig, 3 = sjelden (eldre klassikere, smale merker), 4 = episk (sportsbiler, luksusbiler), 5 = legendarisk (superbiler, veteranbiler, nesten aldri sett).
-Svar KUN med JSON: {"isCar":true,"make":"Volvo","model":"XC60","years":"2017–","body":"SUV","country":"Sverige","hp":"250","speed":"220","rarity":1,"confidence":"høy","fun":"En morsom, sann fakta om bilen på enkel norsk, maks 20 ord."}
-hp og speed er typiske tall for modellen (bare tall som tekst, ellers "?"). confidence er "høy", "middels" eller "lav". Hvis det ikke er en bil i bildet: {"isCar":false,"why":"kort forklaring på norsk"}.`;
+${RULES}
+Svar KUN med JSON: {"isCar":true,"make":"Volvo","model":"XC60",${FIELDS},"confidence":"høy"}
+confidence er "høy", "middels" eller "lav". Hvis det ikke er en bil i bildet: {"isCar":false,"why":"kort forklaring på norsk"}.`;
+function pick(r){const s=(x,n)=>String(x??'').slice(0,n);return{years:s(r.years,20),body:s(r.body,24),country:s(r.country,24),hp:s(r.hp||'?',8),speed:s(r.speed||'?',8),accel:s(r.accel||'?',6),fuel:s(r.fuel,16),weight:s(r.weight||'?',6),value:num(r.value),made:num(r.made),fun:s(r.fun,220),record:s(r.record,160),rarity:Math.min(5,Math.max(1,Math.round(+r.rarity)||1))}}
+async function facts(c){
+  if(!sample)return c;
+  try{const r=await sample.json(`Du hjelper et barn i Norge med å samle biler. Bilen er ${c.make} ${c.model}${c.years?' ('+c.years+')':''}.\n${RULES}\nSvar KUN med JSON: {${FIELDS}}`,{modelTier:'default'});
+    return{...c,...pick(r)}}catch(e){toast('Fikk ikke hentet fakta nå. Prøv igjen senere.');return c}
+}
 async function scan(file){
   const btn=$('#scan');btn.disabled=true;loading('Ser på bilen …');
   try{
     const big=await shrink(file,1280,.85),small=await shrink(file,420,.72);
     const r=await sample.json(PROMPT,{images:[big.blob],modelTier:'default'});
     if(!r||!r.isCar){close();toast(r?.why?'Fant ingen bil: '+r.why:'Fant ingen bil i bildet. Prøv igjen litt nærmere.');return}
-    const rarity=Math.min(5,Math.max(1,Math.round(+r.rarity)||1)),make=String(r.make||'Ukjent').slice(0,40),model=String(r.model||'bil').slice(0,60);
+    const make=String(r.make||'Ukjent').slice(0,40),model=String(r.model||'bil').slice(0,60);
     const id=slug(make+'-'+model),old=cars.find(c=>c.id===id&&!c.ex),now=Date.now();
-    const c=old?{...old,count:old.count+1,last:now}:{id,make,model,years:String(r.years||'').slice(0,20),body:String(r.body||'').slice(0,24),country:String(r.country||'').slice(0,24),hp:String(r.hp||'?').slice(0,8),speed:String(r.speed||'?').slice(0,8),fun:String(r.fun||'').slice(0,220),rarity,img:small.url,count:1,first:now,last:now};
+    const c=old?{...old,...(old.value===undefined?pick(r):{}),count:old.count+1,last:now}:{id,make,model,...pick(r),img:small.url,count:1,first:now,last:now};
     await store.save(c);
     show(c,old?`Sett igjen! ×${c.count}`:(r.confidence=='lav'?'Ny bil? (usikker)':'Ny bil!'));
   }catch(e){
