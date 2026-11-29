@@ -1,0 +1,234 @@
+<title>Hugos Bilsamling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a kid's collecting game, loud and happy
+   IDEA a garage of shiny trading cards, one per car model spotted; rarity is the foil colour
+   PICTURE the card collection itself, plus a big reveal card after each scan
+   COLOUR asphalt ground, road-line yellow, rarity foils grey/green/blue/purple/gold
+   TYPE Bungee (road-sign lettering) + Nunito
+   LAYOUT title + level bar + huge scan button, then the card grid; phone: same order, 2 columns */
+:root{color-scheme:dark;--bg:#17191f;--road:#22252d;--line:#ffd21f;--ink:#f6f4ee;--mute:#a9adb8;--card:#2b2f39;--r1:#9aa3b2;--r2:#3ccf6e;--r3:#3aa0ff;--r4:#b46bff;--r5:#ffc21f;--bad:#ff5a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--road);border-bottom:6px dashed var(--line);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.top{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+h1{font:400 clamp(30px,6vw,52px)/1.02 Bungee,Impact,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--line)}
+.lvl{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.badge{font:400 15px Bungee,sans-serif;background:var(--line);color:#17191f;border-radius:10px;padding:6px 10px;white-space:nowrap}
+.bar{flex:1 1 180px;height:14px;background:#0e0f13;border-radius:99px;overflow:hidden;max-width:420px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--line),#ff8a1f);border-radius:99px;transition:width .6s}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-weight:700;font-size:15px;margin-top:8px}
+.stats b{color:var(--ink);font-size:18px}
+.scan{appearance:none;border:0;cursor:pointer;background:var(--line);color:#17191f;font:400 20px Bungee,sans-serif;border-radius:22px;padding:18px 26px;box-shadow:0 6px 0 #b8940a;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.scan:active{transform:translateY(4px);box-shadow:0 2px 0 #b8940a}
+.scan:disabled{opacity:.6;cursor:wait}
+.scan svg{width:30px;height:30px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-block:22px 6px}
+.chip{appearance:none;border:2px solid #3a3f4b;background:transparent;color:var(--ink);font:800 15px Nunito,sans-serif;border-radius:99px;padding:8px 14px;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:#17191f;border-color:var(--ink)}
+.chip .d{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+#q{font:700 16px Nunito,sans-serif;background:var(--road);color:var(--ink);border:2px solid #3a3f4b;border-radius:99px;padding:8px 16px;min-height:40px;flex:1 1 160px;max-width:260px}
+select{font:700 16px Nunito,sans-serif;background:var(--road);color:var(--ink);border:2px solid #3a3f4b;border-radius:99px;padding:8px 12px;min-height:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;padding-block:16px 60px}
+.c{position:relative;background:var(--card);border-radius:18px;padding:8px;cursor:pointer;border:3px solid var(--rc);box-shadow:0 0 0 1px #0006,0 10px 24px -14px var(--rc);text-align:left;color:inherit;font:inherit;appearance:none;display:flex;flex-direction:column;transition:transform .15s}
+.c:hover{transform:translateY(-3px) rotate(-.6deg)}
+.c .ph{aspect-ratio:4/3;border-radius:12px;background:#111 center/cover no-repeat;position:relative;overflow:hidden}
+.c[data-r="4"] .ph::after,.c[data-r="5"] .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#fff5 45%,transparent 60%);background-size:250% 100%;animation:foil 3.5s linear infinite}
+@keyframes foil{from{background-position:120% 0}to{background-position:-120% 0}}
+.c .nm{font:900 18px/1.15 Nunito,sans-serif;margin:10px 4px 2px}
+.c .mk{color:var(--mute);font-weight:800;font-size:14px;margin:0 4px}
+.c .ft{display:flex;justify-content:space-between;align-items:center;margin:8px 4px 2px;font-weight:800;font-size:13px}
+.rt{color:var(--rc);white-space:nowrap}
+.x{background:#0008;border-radius:99px;padding:2px 8px;position:absolute;top:14px;right:14px;font:900 14px Nunito;white-space:nowrap}
+.ex{position:absolute;top:14px;left:14px;background:var(--line);color:#17191f;border-radius:6px;padding:1px 7px;font:900 12px Nunito}
+.empty{grid-column:1/-1;background:var(--road);border-radius:18px;padding:18px 20px;color:var(--mute);font-weight:700}
+.empty b{color:var(--ink)}
+.r1{--rc:var(--r1)}.r2{--rc:var(--r2)}.r3{--rc:var(--r3)}.r4{--rc:var(--r4)}.r5{--rc:var(--r5)}
+.ov{position:fixed;inset:0;background:#000c;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));z-index:9;overflow-y:auto}
+.big{width:min(440px,100%);background:var(--card);border:4px solid var(--rc);border-radius:24px;padding:12px;box-shadow:0 0 60px -10px var(--rc);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotateY(80deg);opacity:0}to{transform:none;opacity:1}}
+.big .ph{aspect-ratio:4/3;border-radius:16px;background:#111 center/cover no-repeat}
+.hd{font:400 22px Bungee,sans-serif;color:var(--rc);margin:12px 4px 0}
+.big h2{font:900 28px/1.1 Nunito,sans-serif;margin:4px 4px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.facts div{background:#0004;border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--mute);font-weight:700}
+.facts b{display:block;color:var(--ink);font-size:17px;white-space:nowrap}
+.fun{background:#0004;border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:900 16px Nunito,sans-serif;cursor:pointer;min-height:46px;background:#3a3f4b;color:var(--ink);flex:1 1 auto}
+.btn.p{background:var(--line);color:#17191f}
+.btn.d{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+.ed{display:grid;gap:8px;margin-bottom:12px}
+.ed input{font:700 16px Nunito,sans-serif;background:#0006;color:var(--ink);border:2px solid #4a505e;border-radius:10px;padding:10px}
+.ed label{font-weight:800;font-size:14px;color:var(--mute)}
+.load{text-align:center;color:var(--ink);font:800 18px Nunito}
+.load svg{width:min(320px,80vw);display:block;margin:0 auto 10px}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.road{animation:dash .5s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-40}}
+.note{color:var(--mute);font-size:14px;margin:0 4px 8px}
+.msg{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#17191f;font-weight:800;padding:12px 18px;border-radius:14px;z-index:10;max-width:calc(100vw - 32px)}
+@media(max-width:600px){.top{grid-template-columns:1fr}.scan{justify-content:center;width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.c .nm{font-size:16px}.facts b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header><div class="wrap top">
+  <div>
+    <h1>Hugos <span>Bil</span>samling</h1>
+    <div class="lvl"><span class="badge" id="lv">Nivå 1</span><div class="bar"><i id="bar" style="width:0%"></i></div></div>
+    <div class="stats"><span><b id="sU">0</b> modeller</span><span><b id="sS">0</b> spottet</span><span><b id="sP">0</b> poeng</span><span><b id="sL">0</b> legendariske</span></div>
+  </div>
+  <button class="scan" id="scan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="4"/></svg>Skann bil</button>
+  <input type="file" id="file" accept="image/*" capture="environment" hidden>
+</div></header>
+
+<main class="wrap">
+  <div class="tools" id="tools">
+    <input id="q" type="search" placeholder="Søk merke eller modell" autocomplete="off">
+    <select id="sort" aria-label="Sorter"><option value="new">Nyeste</option><option value="rare">Sjeldneste</option><option value="az">A–Å</option><option value="many">Sett flest ganger</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<div id="ov" class="ov" hidden></div>
+
+<script>
+{
+const R=[null,{n:'Vanlig',p:10},{n:'Uvanlig',p:25},{n:'Sjelden',p:50},{n:'Episk',p:100},{n:'Legendarisk',p:250}];
+const EX=[
+ {id:'ex1',make:'Tesla',model:'Model Y',years:'2020–',rarity:1,hp:'514',speed:'217',country:'USA',body:'SUV',fun:'Norges mest solgte bil i flere år på rad!',count:4,ex:1,c:['#d9dde4','#2b2f39']},
+ {id:'ex2',make:'Volvo',model:'240',years:'1974–1993',rarity:3,hp:'116',speed:'175',country:'Sverige',body:'Stasjonsvogn',fun:'Kalles «mursteinen» fordi den er så firkantet.',count:1,ex:1,c:['#2e6bd6','#17191f']},
+ {id:'ex3',make:'Porsche',model:'911 GT3 RS',years:'2022–',rarity:5,hp:'525',speed:'296',country:'Tyskland',body:'Sportsbil',fun:'Den store vingen bak presser bilen ned mot veien i høy fart.',count:1,ex:1,c:['#ff8a1f','#2b2f39']}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'bil';
+let cars=[],filt=0,sample=null,store=null;
+const exImg=c=>`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120"><rect width="160" height="120" fill="${c[1]}"/><rect y="88" width="160" height="32" fill="#111"/><path d="M20 86 L32 64 Q40 52 60 50 L100 50 Q118 50 128 64 L142 72 Q148 76 148 86 Z" fill="${c[0]}"/><path d="M50 64 L62 54 L96 54 L110 64Z" fill="#9fd3ff" opacity=".8"/><circle cx="48" cy="88" r="11" fill="#222" stroke="#999" stroke-width="3"/><circle cx="120" cy="88" r="11" fill="#222" stroke="#999" stroke-width="3"/></svg>`)}`;
+
+/* ---------- storage: claude db per user, else this browser ---------- */
+function localStore(){
+  const K='hugo-biler';let mem=[];
+  try{mem=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+  const put=()=>{try{localStorage.setItem(K,JSON.stringify(mem))}catch(e){toast('Kunne ikke lagre på denne enheten')}};
+  return{local:true,listen(cb){cb(mem.slice())},
+    async save(c){mem=mem.filter(x=>x.id!==c.id);mem.push(c);put();render(mem.slice())},
+    async remove(id){mem=mem.filter(x=>x.id!==id);put();render(mem.slice())}};
+}
+async function initStore(){
+  try{
+    const db=await claude.use('db'),user=await claude.use('user');
+    if(db&&user){
+      const uid=await user.id();
+      const col=db.collection('data/users/'+uid+'/cars');
+      return{listen(cb){
+        const t=setTimeout(()=>cb(null),10000);
+        col.onSnapshot(s=>{clearTimeout(t);cb(s.docs.map(d=>({...d.data(),id:d.id})))},e=>{clearTimeout(t);toast('Fikk ikke hentet samlingen');cb(null)});
+      },save:c=>{const{id,...b}=c;return col.doc(id).set(b)},remove:id=>col.doc(id).delete()};
+    }
+  }catch(e){}
+  return localStore();
+}
+
+/* ---------- rendering ---------- */
+const pts=list=>list.reduce((a,c)=>a+R[c.rarity].p+(c.count-1)*2,0);
+function level(p){const l=Math.floor(Math.sqrt(p/40))+1,a=40*(l-1)**2,b=40*l**2;return{l,pct:Math.round((p-a)/(b-a)*100)}}
+function render(list){
+  if(list)cars=list;
+  const real=cars.filter(c=>!c.ex),p=pts(real),L=level(p);
+  $('#lv').textContent='Nivå '+L.l;$('#bar').style.width=L.pct+'%';
+  $('#sU').textContent=real.length;$('#sS').textContent=real.reduce((a,c)=>a+c.count,0);
+  $('#sP').textContent=p;$('#sL').textContent=real.filter(c=>c.rarity==5).length;
+  const shown=real.length?real:EX;
+  const q=$('#q').value.trim().toLowerCase(),so=$('#sort').value;
+  let v=shown.filter(c=>(!filt||c.rarity==filt)&&(!q||(c.make+' '+c.model).toLowerCase().includes(q)));
+  const by={new:(a,b)=>(b.last||0)-(a.last||0),rare:(a,b)=>b.rarity-a.rarity||(b.last||0)-(a.last||0),az:(a,b)=>(a.make+a.model).localeCompare(b.make+b.model,'nb'),many:(a,b)=>b.count-a.count};
+  v.sort(by[so]);
+  const head=real.length?'':`<div class="empty"><b>Ingen biler ennå.</b> Trykk «Skann bil» og ta bilde av en bil på gata. Kortene under er bare eksempler og forsvinner når du har fanget din første.</div>`;
+  $('#grid').innerHTML=head+(v.length?v.map(c=>`<button class="c r${c.rarity}" data-r="${c.rarity}" data-id="${esc(c.id)}" type="button">
+    <div class="ph" style="background-image:url('${c.ex?exImg(c.c):esc(c.img)}')"></div>
+    ${c.ex?'<span class="ex">Eksempel</span>':''}${c.count>1?`<span class="x">×${c.count}</span>`:''}
+    <div class="nm">${esc(c.model)}</div><div class="mk">${esc(c.make)}</div>
+    <div class="ft"><span class="rt">● ${R[c.rarity].n}</span><span>${R[c.rarity].p} p</span></div></button>`).join(''):'<div class="empty">Ingen biler passer søket.</div>');
+}
+function chips(){
+  const t=$('#tools'),f=[0,5,4,3,2,1];
+  t.insertAdjacentHTML('beforeend',f.map(r=>`<button class="chip" type="button" data-f="${r}" aria-pressed="${r==filt}">${r?`<span class="d" style="background:var(--r${r})"></span>${R[r].n}`:'Alle'}</button>`).join(''));
+  t.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=+b.dataset.f;t.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+}
+
+/* ---------- card view ---------- */
+function show(c,title){
+  const ov=$('#ov');ov.hidden=false;
+  const img=c.ex?exImg(c.c):c.img,seen=c.first?new Date(c.first).toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'}):'';
+  ov.innerHTML=`<div class="big r${c.rarity}" role="dialog" aria-modal="true">
+    <div class="ph" style="background-image:url('${esc(img)}')"></div>
+    <div class="hd">${esc(title||R[c.rarity].n)}</div>
+    <h2>${esc(c.make)} ${esc(c.model)}</h2>
+    <p class="note">${esc(R[c.rarity].n)} · ${R[c.rarity].p} poeng${c.years?' · '+esc(c.years):''}${c.count>1?' · sett '+c.count+' ganger':''}${seen?' · først sett '+esc(seen):''}</p>
+    <div class="facts"><div><b>${esc(c.hp||'?')}</b>hestekrefter</div><div><b>${esc(c.speed||'?')}</b>km/t topp</div><div><b>${esc(c.country||'?')}</b>${esc(c.body||'land')}</div></div>
+    ${c.fun?`<p class="fun">${esc(c.fun)}</p>`:''}
+    <div id="edit"></div>
+    <div class="row" id="acts">${c.ex?'':'<button class="btn" type="button" data-a="fix">Feil bil?</button><button class="btn d" type="button" data-a="del">Slett</button>'}<button class="btn p" type="button" data-a="close">${title?'Kult!':'Lukk'}</button></div></div>`;
+  ov.onclick=async e=>{
+    if(e.target===ov)return close();
+    const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+    if(a=='close')close();
+    if(a=='del'){if(e.target.dataset.sure){await store.remove(c.id);close();toast('Slettet')}else{e.target.dataset.sure=1;e.target.textContent='Trykk igjen for å slette'}}
+    if(a=='fix'){$('#edit').innerHTML=`<div class="ed"><label for="eMk">Merke</label><input id="eMk" value="${esc(c.make)}"><label for="eMd">Modell</label><input id="eMd" value="${esc(c.model)}"><button class="btn p" type="button" data-a="save">Lagre</button></div>`}
+    if(a=='save'){const make=$('#eMk').value.trim()||c.make,model=$('#eMd').value.trim()||c.model,id=slug(make+'-'+model);
+      if(id!==c.id)await store.remove(c.id);await store.save({...c,id,make,model});close();toast('Lagret')}
+  };
+}
+function close(){$('#ov').hidden=true;$('#ov').innerHTML=''}
+function loading(t){const ov=$('#ov');ov.hidden=false;ov.onclick=null;ov.innerHTML=`<div class="load"><svg viewBox="0 0 320 130"><line class="road" x1="0" y1="122" x2="320" y2="122" stroke="#ffd21f" stroke-width="6" stroke-dasharray="20 20"/><path d="M60 100 L80 68 Q92 52 120 50 L190 50 Q216 50 230 68 L256 78 Q266 84 266 100Z" fill="#ffd21f"/><path d="M104 70 L122 56 L182 56 L204 70Z" fill="#9fd3ff"/><g class="wheel"><circle cx="104" cy="102" r="16" fill="#222" stroke="#ddd" stroke-width="4"/><line x1="104" y1="88" x2="104" y2="116" stroke="#ddd" stroke-width="3"/></g><g class="wheel"><circle cx="222" cy="102" r="16" fill="#222" stroke="#ddd" stroke-width="4"/><line x1="222" y1="88" x2="222" y2="116" stroke="#ddd" stroke-width="3"/></g></svg>${esc(t)}</div>`}
+let tt;function toast(t){document.querySelector('.msg')?.remove();const m=document.createElement('div');m.className='msg';m.textContent=t;document.body.append(m);clearTimeout(tt);tt=setTimeout(()=>m.remove(),3200)}
+
+/* ---------- scanning ---------- */
+async function shrink(file,max,q){
+  const bm=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bm.width,bm.height));
+  const cv=document.createElement('canvas');cv.width=Math.round(bm.width*k);cv.height=Math.round(bm.height*k);
+  cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+  return{blob:await new Promise(r=>cv.toBlob(r,'image/jpeg',q)),url:cv.toDataURL('image/jpeg',q)};
+}
+const PROMPT=`Du hjelper et barn i Norge med å samle biler. Bildet er tatt av barnet med mobilen. Finn bilen som er tydeligst i bildet og identifiser merke og modell så nøyaktig du kan (generasjon/årsmodell hvis mulig).
+Vurder hvor sjelden det er å se akkurat denne bilen på veien i Norge i dag: 1 = svært vanlig (f.eks. Tesla Model Y, VW ID.4, Toyota RAV4), 2 = uvanlig, 3 = sjelden (eldre klassikere, smale merker), 4 = episk (sportsbiler, luksusbiler), 5 = legendarisk (superbiler, veteranbiler, nesten aldri sett).
+Svar KUN med JSON: {"isCar":true,"make":"Volvo","model":"XC60","years":"2017–","body":"SUV","country":"Sverige","hp":"250","speed":"220","rarity":1,"confidence":"høy","fun":"En morsom, sann fakta om bilen på enkel norsk, maks 20 ord."}
+hp og speed er typiske tall for modellen (bare tall som tekst, ellers "?"). confidence er "høy", "middels" eller "lav". Hvis det ikke er en bil i bildet: {"isCar":false,"why":"kort forklaring på norsk"}.`;
+async function scan(file){
+  const btn=$('#scan');btn.disabled=true;loading('Ser på bilen …');
+  try{
+    const big=await shrink(file,1280,.85),small=await shrink(file,420,.72);
+    const r=await sample.json(PROMPT,{images:[big.blob],modelTier:'default'});
+    if(!r||!r.isCar){close();toast(r?.why?'Fant ingen bil: '+r.why:'Fant ingen bil i bildet. Prøv igjen litt nærmere.');return}
+    const rarity=Math.min(5,Math.max(1,Math.round(+r.rarity)||1)),make=String(r.make||'Ukjent').slice(0,40),model=String(r.model||'bil').slice(0,60);
+    const id=slug(make+'-'+model),old=cars.find(c=>c.id===id&&!c.ex),now=Date.now();
+    const c=old?{...old,count:old.count+1,last:now}:{id,make,model,years:String(r.years||'').slice(0,20),body:String(r.body||'').slice(0,24),country:String(r.country||'').slice(0,24),hp:String(r.hp||'?').slice(0,8),speed:String(r.speed||'?').slice(0,8),fun:String(r.fun||'').slice(0,220),rarity,img:small.url,count:1,first:now,last:now};
+    await store.save(c);
+    show(c,old?`Sett igjen! ×${c.count}`:(r.confidence=='lav'?'Ny bil? (usikker)':'Ny bil!'));
+  }catch(e){
+    close();
+    const m={not_granted:'Du må tillate at appen spør Claude for å skanne.',rate_limited:'Litt for mange skann. Vent et øyeblikk.',image_rejected:'Bildet kunne ikke brukes. Prøv et annet.',invalid_json:'Skjønte ikke svaret. Prøv igjen.',cancelled:'Avbrutt.'};
+    toast(m[e?.code]||'Noe gikk galt. Prøv igjen.');
+  }finally{btn.disabled=false;$('#file').value=''}
+}
+
+$('#scan').onclick=()=>{if(!sample){toast('Skanning virker bare når appen er åpnet i Claude.');return}$('#file').click()};
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)scan(f)};
+$('#grid').onclick=e=>{const b=e.target.closest('.c');if(!b)return;const c=(cars.find(x=>x.id===b.dataset.id&&!x.ex))||EX.find(x=>x.id===b.dataset.id);if(c)show(c)};
+$('#q').oninput=()=>render();$('#sort').onchange=()=>render();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)close()});
+chips();render([]);
+(async()=>{
+  try{sample=await claude.use('sample')}catch(e){}
+  store=await initStore();
+  store.listen(list=>{if(list)render(list)});
+  if(store.local)toast('Samlingen lagres bare på denne enheten.');
+})();
+}
+</script>
